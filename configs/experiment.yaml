@@ -1,0 +1,49 @@
+paths:
+  raw_zip_dir: ./raw_zips
+  work_dir: ./study_data_deduplicated  # NEW work_dir: do not reuse old checkpoints/manifest
+
+data:
+  representation: whole   # whole (primary), patch (optional separate study)
+  image_size: 224         # divisible by 14 for DINOv2 ViT-B/14
+  validation_fraction: 0.10
+  split_seed: 20261102
+  source_regex: null      # carefully adapt to original photo filename semantics
+  patch_size: 456
+  stride: 456
+  max_patches: 25
+
+model:
+  name: vit_base_patch14_dinov2.lvd142m
+  pretrained: true
+  hidden: 256
+  dropout: 0.25
+
+training:
+  batch_size: 16          # conservative initial value for 24 GB Blackwell
+  workers: 0
+  precision: auto         # BF16 on supported CUDA GPUs; otherwise FP16
+  grad_accum: 1
+  reference_vit_epochs: 35
+  adapted_vit_epochs: 40
+  patience: 7
+  lr: 0.00003
+  weight_decay: 0.01
+  label_smoothing: 0.05
+  folds: 5
+  hpo_trials: 5
+  hpo_epochs: 8
+  adapted_vit_max_steps: null
+
+experiments:
+  seed_mode: auto
+  seed_count: 10
+  run_tag: campaign_001
+  seeds: []
+  percentages: [1, 5, 10]
+  labeled_only: true
+  adapted_vit_q_primary: [0.30]
+  adapted_vit_q_low_budget: [0.10, 0.50]
+  pseudo_q_analysis: [0.10, 0.20, 0.30, 0.40, 0.50]
+
+run:
+  device: auto
